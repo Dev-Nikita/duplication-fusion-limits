@@ -18,12 +18,17 @@ main campaign.
 Isolated Compose projects `paef_mt_a` and `paef_mt_b`: internal networks, no published ports, memory limits,
 memory-only JetStream. Nothing else on the host is touched; never `docker system prune`.
 
+From your own computer (read-only checks first, then a confirmation prompt; the pilot runs in the background in
+`~/paef-mt` on the server):
+
 ```bash
 cd experiments/multitype
-bash run_campaign.sh pilot 1 3          # about 2 h; writes runs/pilot1..3 and their .tgz
+bash server_pilot.sh <ssh-host>          # checks, copies, starts 3 pilot runs (about 2 h)
+bash server_pilot.sh <ssh-host> status   # progress
+bash server_pilot.sh <ssh-host> fetch    # copies runs/*.tgz back and verifies their checksums
 ```
 
-Copy `runs/*.tgz` and `runs/SHA256SUMS.runs` back to the Mac, unpack under `experiments/multitype/runs/`, then
+Then unpack the runs under `experiments/multitype/runs/` and run the gate:
 
 ```bash
 python3 tools/whole_report_eval/phasec.py gate results/multitype/pilot experiments/multitype/runs/pilot1 experiments/multitype/runs/pilot2 experiments/multitype/runs/pilot3
