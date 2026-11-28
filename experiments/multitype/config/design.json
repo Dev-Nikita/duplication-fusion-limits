@@ -1,0 +1,37 @@
+{
+ "note_frozen": "fixed after the pilot gate on pilot4-6 (GO; H1 statistic per run 0.081, 0.056, 0.061; range 0.026 < half the mean 0.033 -> 4 + 4 runs), before any main run",
+ "train": [
+  "experiments/multitype/runs/main1",
+  "experiments/multitype/runs/main2",
+  "experiments/multitype/runs/main3",
+  "experiments/multitype/runs/main4"
+ ],
+ "test": [
+  "experiments/multitype/runs/main5",
+  "experiments/multitype/runs/main6",
+  "experiments/multitype/runs/main7",
+  "experiments/multitype/runs/main8"
+ ],
+ "regimes": [
+  "S0",
+  "S1",
+  "S2",
+  "S3",
+  "S4",
+  "S5",
+  "S6"
+ ],
+ "train_regime": "S1",
+ "D": 2,
+ "grace_s": 2.0,
+ "eps": 0.005,
+ "margin": 0.005,
+ "caps": [
+  0,
+  1,
+  2,
+  4,
+  9
+ ],
+ "min_conforming": 0.9
+}

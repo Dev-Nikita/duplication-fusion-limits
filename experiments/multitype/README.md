@@ -26,6 +26,7 @@ cd experiments/multitype
 bash server_pilot.sh <ssh-host>          # checks, copies, starts 3 pilot runs (about 2 h)
 bash server_pilot.sh <ssh-host> continue 4 6   # updates the code, moves runs without ground truth to
                                                # runs_failed/, starts pilot runs 4-6
+bash server_pilot.sh <ssh-host> main     # frozen main campaign, runs main1-main8 (about 6 h)
 bash server_pilot.sh <ssh-host> status   # progress
 bash server_pilot.sh <ssh-host> fetch    # copies runs/*.tgz back and verifies their checksums
 ```
