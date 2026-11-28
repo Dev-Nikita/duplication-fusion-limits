@@ -24,10 +24,13 @@ From your own computer (read-only checks first, then a confirmation prompt; the 
 ```bash
 cd experiments/multitype
 bash server_pilot.sh <ssh-host>          # checks, copies, starts 3 pilot runs (about 2 h)
+bash server_pilot.sh <ssh-host> continue 4 6   # updates the code, moves runs without ground truth to
+                                               # runs_failed/, starts pilot runs 4-6
 bash server_pilot.sh <ssh-host> status   # progress
 bash server_pilot.sh <ssh-host> fetch    # copies runs/*.tgz back and verifies their checksums
 ```
 
+A run stops at the first failed check (missing exit code, empty ground truth, no reports, failed audit).
 Then unpack the runs under `experiments/multitype/runs/` and run the gate:
 
 ```bash
