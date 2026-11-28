@@ -39,7 +39,7 @@ type regime struct {
 	pBurst     float64 // the same inside a burst episode (0: no bursts)
 	slowMax    float64 // slow processing time uniform on [1.1, slowMax] x AckWait
 	content    bool    // processing time set by the pattern
-	load       bool    // probability of slow processing grows with the number of unacknowledged messages
+	load       bool    // probability of slow processing = pSlow + unacknowledged messages / LOAD_REF (at most 0.9)
 }
 
 // D = 2 for every regime except S6 (stress above the cap, outside the primary analysis).
@@ -49,7 +49,7 @@ var regimes = map[string]regime{
 	"S2": {3, 0.60, 0, 2.5, false, false},
 	"S3": {3, 0.05, 0.90, 2.5, false, false},
 	"S4": {3, 0, 0, 2.5, true, false},
-	"S5": {3, 0, 0, 2.5, false, true},
+	"S5": {3, 0.10, 0, 2.5, false, true},
 	"S6": {5, 0.70, 0, 4.5, false, false},
 }
 
@@ -65,7 +65,7 @@ func procUnits(name string, g regime, r report, seed string, inflight int64, loa
 	}
 	p := g.pSlow
 	if g.load {
-		p = math.Min(0.9, float64(inflight)/loadRef)
+		p = math.Min(0.9, g.pSlow+float64(inflight)/loadRef)
 	}
 	if g.pBurst > 0 && common.Unit(seed+"|burst|"+name+"|"+r.EpisodeID) < 0.2 {
 		p = g.pBurst
@@ -80,7 +80,7 @@ func main() {
 	seed := common.Env("SEED", "")
 	ackMs, _ := strconv.Atoi(common.Env("ACK_WAIT_MS", "250"))
 	pubRate, _ := strconv.ParseFloat(common.Env("PUB_RATE", "100"), 64)
-	loadRef, _ := strconv.ParseFloat(common.Env("LOAD_REF", "200"), 64)
+	loadRef, _ := strconv.ParseFloat(common.Env("LOAD_REF", "100"), 64)
 	ackWait := time.Duration(ackMs) * time.Millisecond
 	var reports []report
 	var raw [][]byte

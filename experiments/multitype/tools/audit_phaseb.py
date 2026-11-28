@@ -12,7 +12,9 @@ def main(run, D=2):
     for l in open(os.path.join(run, "reports.jsonl")):
         r = json.loads(l); rep[r["root_event_id"]] = r
     keys = set().union(*[set(r) for r in rep.values()]) if rep else set()
-    ok = not (keys - ALLOWED)
+    ok = bool(rep) and not (keys - ALLOWED)
+    if not rep:
+        print("no originals in reports.jsonl")
     print(f"payload fields: {sorted(keys)}; outside whitelist: {sorted(keys - ALLOWED)}")
     for p in sorted(glob.glob(os.path.join(run, "phaseB", "deliveries_*.jsonl"))):
         rg = p.rsplit("_", 1)[1][:-6]; mult = {}; bad = 0
@@ -26,7 +28,7 @@ def main(run, D=2):
             hist[v] = hist.get(v, 0) + 1
         print(f"{rg}: originals {len(rep)}, never delivered {never}, above cap {over}, pattern changed {bad}, "
               f"deliveries per original {dict(sorted(hist.items()))}")
-        if never or bad or (over and rg != "S6"):
+        if not mult or never or bad or (over and rg != "S6"):
             ok = False
     print("AUDIT", "CLEAN" if ok else "FAILED")
     return ok

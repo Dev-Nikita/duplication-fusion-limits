@@ -23,7 +23,7 @@ services:
       SEED: '${SEED}'
       ACK_WAIT_MS: "250"
       PUB_RATE: "100"
-      LOAD_REF: "20"
+      LOAD_REF: "100"
     volumes:
       - '${RUN_DIR}/reports.jsonl:/in/reports.jsonl:ro'
       - '${RUN_DIR}/phaseB:/out'
