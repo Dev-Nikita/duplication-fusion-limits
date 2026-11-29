@@ -1,7 +1,7 @@
 {
   "title": "Evidence fusion under unknown report duplication: code, protocols and derived results",
   "upload_type": "software",
-  "description": "Analysis code, testbed definitions, frozen experiment protocols and derived (per-unit) results for a study of fusion of counted reports when reports may be duplicated by an unknown mechanism. Raw packet captures are not included.",
+  "description": "Analysis code, testbed definitions, frozen experiment protocols and derived (per-unit) results for a study of fusion of counted reports when reports may be duplicated by an unknown mechanism, and the recorded runs (raw probe records, ground truth, broker delivery logs) of a two-type whole-report experiment with its pilot. Raw packet captures of the 5G testbed are not included.",
   "creators": [
     {"name": "Tarasov, Nikita", "affiliation": "Lviv Polytechnic National University", "orcid": "0000-0003-1870-3436"},
     {"name": "Zinko, Roman", "affiliation": "Lviv Polytechnic National University", "orcid": "0000-0002-3275-8188"}
