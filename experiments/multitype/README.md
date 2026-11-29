@@ -47,3 +47,17 @@ test runs; then `bash run_campaign.sh main 1 8` and `phasec.py eval`.
 
 `bash local_campaign.sh <workdir> 6 40 1.5` builds nothing; it needs `bin/` (`go build -o bin/ ./cmd/...`) and a
 `nats-server` binary in `bin/` listening on 127.0.0.1:14222.
+
+## Recorded runs (data of the paper)
+
+`runs/` holds the archives of the main campaign (`main1`-`main8`, design frozen in commit 19cef41: training
+`main1`-`main4`, test `main5`-`main8`) and of the pilot (`pilot1`, superseded: its S5 used the replayer before the
+fix; `pilot4`-`pilot6`, gate), with `runs/SHA256SUMS.runs`. `runs_failed/` holds `pilot2` and `pilot3`, which lost
+their faults and labels to a script error (fixed in cdf0e75). Each archive contains the raw probe records
+(`phaseA/`), the ground truth (`truth/`), the frozen originals (`reports.jsonl`, `episodes.csv`), every publication and
+delivery of every regime (`phaseB/`), the exit codes, container logs, environment and the audit.
+
+```bash
+make multitype     # verify, unpack, independent audit (results/multitype/audit), Phase-C evaluation, pilot gate
+python3 -m pytest -q tests/test_multitype_runs.py
+```

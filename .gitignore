@@ -36,7 +36,10 @@
 /experiments/redelivery/tools/
 /experiments/redelivery/local_sha.txt
 /experiments/multitype/bin/
-/experiments/multitype/runs/
+# runs of the K=2 experiment: only the archives and their checksums are kept
+/experiments/multitype/runs/*
+!/experiments/multitype/runs/SHA256SUMS.runs
+/experiments/multitype/runs_failed/*/
 
 # Never anywhere
 **/__pycache__/
@@ -53,3 +56,7 @@
 *.zip
 *.tgz
 *.tar.gz
+
+# recorded run archives of the K=2 experiment (data of the paper; after the global *.tgz rule)
+!/experiments/multitype/runs/*.tgz
+!/experiments/multitype/runs_failed/*.tgz

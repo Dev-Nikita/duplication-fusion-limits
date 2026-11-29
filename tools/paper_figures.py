@@ -235,54 +235,196 @@ def fig_redelivery():
 
 
 # ------------------------------------------------------------------ Supplementary figures
+WR = "results/multitype/main"
+WR_RULES = [("minimax_whole_D", "whole-report minimax", C["blue"], "o", "-"),
+            ("count_table", "count table", C["orange"], "s", "-"),
+            ("logistic_log", "logistic, log counts", C["green"], "D", "-"),
+            ("logistic_clip", "logistic, clipped counts", C["purple"], "^", "-"),
+            ("minimax_coord_D", "coordinate-wise minimax", C["grey"], "v", "--"),
+            ("coordinate_presence", "coordinate presence", C["black"], "x", ":")]
+
+
 def fig_wholereport():
-    """K=2 whole-report experiment, test runs main5-8 (results/multitype/main)."""
-    base = "results/multitype/main"
-    m = pd.read_csv(f"{base}/model_worst_case.csv"); o = pd.read_csv(f"{base}/observed.csv")
-    h = pd.read_csv(f"{base}/hypotheses.csv"); c = pd.read_csv(f"{base}/channels.csv")
-    R = [("minimax_whole_D", "whole-report minimax, $D=2$", C["blue"], "o"),
-         ("count_table", "count table", C["orange"], "s"),
-         ("logistic_log", "logistic, log counts", C["green"], "D"),
-         ("logistic_clip", "logistic, clipped counts", C["purple"], "^"),
-         ("minimax_coord_D", "coordinate-wise minimax, $D=2$", C["grey"], "v"),
-         ("coordinate_presence", "coordinate presence", C["black"], "x")]
-    fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.8))
-    a = axs[0]; Ds = sorted(m.D.unique()); xs = dpos(Ds)
-    for k, lab, col, mk in R:
-        z = m[m.rule == k].groupby("D").wc_label.mean().reindex(Ds)
-        a.plot(xs, z.values, marker=mk, ms=3.5, lw=1.1, color=col, label=lab)
-    pp = h.pattern_presence_deployed.mean()
-    a.axhline(pp, color=C["red"], lw=1.0, ls="--", label="pattern presence (copy-invariant)")
-    a.set_xticks(xs); a.set_xticklabels([str(d) for d in Ds]); a.set_xlabel("copy cap $D$")
-    a.set_ylabel("label-aware worst case"); a.set_title("(a) model worst case, held-out law", loc="left")
-    a.grid(alpha=0.25, lw=0.5); a.set_ylim(0, 0.37)
-    b = axs[1]; regs = ["S0", "S1", "S2", "S3", "S4", "S5"]
-    for k, lab, col, mk in R:
-        z = o[(o.rule == k) & o.regime.isin(regs)].groupby("regime").brier_conforming.mean().reindex(regs)
-        b.plot(range(len(regs)), z.values, marker=mk, ms=3.5, lw=1.1, color=col)
-    b.axhline(pp, color=C["red"], lw=1.0, ls="--")
-    b.set_xticks(range(len(regs))); b.set_xticklabels(regs); b.set_xlabel("broker regime ($D=2$)")
-    b.set_ylabel("observed Brier score"); b.set_title("(b) observed under real redelivery", loc="left")
-    b.grid(alpha=0.25, lw=0.5); b.set_ylim(0, 0.23)
-    d = axs[2]; g = c.groupby("channel")[["oracle_robust_risk", "aggregate_bits"]].mean()
-    lab = {"coordinate presence": ("coordinate presence", (5, -3)), "pattern presence": ("pattern presence", (5, -9)),
-           "marginal counts": ("marginal counts", (5, 2)), "pattern counts": ("pattern counts", (-3, 7)),
-           "unique marginal counts (negatives)": ("unique counts\n(negatives)", (-4, -17)),
-           "unique-source patterns (lineage)": ("unique-source\npatterns (lineage)", (6, -12))}
-    for ch, row in g.iterrows():
-        free = ch in ("coordinate presence", "pattern presence", "marginal counts")
-        d.scatter(row.aggregate_bits, row.oracle_robust_risk, s=30, color=C["blue"] if free else C["grey"],
-                  marker="o" if free else "s", zorder=3)
-        t, off = lab[ch]
-        d.annotate(t, (row.aggregate_bits, row.oracle_robust_risk), xytext=off, textcoords="offset points",
-                   fontsize=6.5, ha="right" if off[0] < 0 else "left")
-    d.set_xlabel("bits per episode in the aggregate"); d.set_ylabel("minimax risk, $D=2$")
-    d.set_title("(c) channels (oracle, held-out law)", loc="left"); d.grid(alpha=0.25, lw=0.5)
-    d.set_xlim(0, 17); d.set_ylim(0, 0.23)
+    """K=2 experiment: model worst case against the cap and observed Brier by regime, test runs main5-8."""
+    m = pd.read_csv(f"{WR}/model_worst_case.csv"); o = pd.read_csv(f"{WR}/observed.csv"); h = pd.read_csv(f"{WR}/hypotheses.csv")
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.0))
+    a = axs[0]; Ds = sorted(m.D.unique()); xs = np.arange(len(Ds))
+    for k, lab, col, mk, ls in WR_RULES:
+        z = m[m.rule == k].groupby("D").wc_label; mu = z.mean().reindex(Ds); lo = z.min().reindex(Ds); hi = z.max().reindex(Ds)
+        a.plot(xs, mu.values, marker=mk, ms=3.8, lw=1.2, ls=ls, color=col, label=lab)
+        a.fill_between(xs, lo.values, hi.values, color=col, alpha=0.12, lw=0)
+    pp = h.pattern_presence_deployed
+    a.axhline(pp.mean(), color=C["red"], lw=1.1, ls=(0, (5, 2)), label="pattern presence (unchanged by copying)")
+    a.axvline(2, color=C["grey"], lw=0.6, ls=":"); a.text(2.06, 0.015, "declared cap", fontsize=6.8, color=C["grey"])
+    a.set_xticks(xs); a.set_xticklabels([str(d) for d in Ds]); a.set_xlabel("copy cap $D$ of the evaluation class (categorical axis)")
+    a.set_ylabel("label-aware worst-case Brier risk"); a.set_ylim(0, 0.37)
+    a.set_title("(a) exact worst case on the held-out law", loc="left"); a.grid(alpha=0.25, lw=0.5)
+    b = axs[1]; regs = ["S0", "S1", "S2", "S3", "S4", "S5"]; xr = np.arange(len(regs))
+    for i, (k, lab, col, mk, ls) in enumerate(WR_RULES):
+        z = o[(o.rule == k) & o.regime.isin(regs)].groupby("regime").brier_conforming
+        mu = z.mean().reindex(regs); lo = z.min().reindex(regs); hi = z.max().reindex(regs)
+        x = xr + (i - 2.5) * 0.06
+        b.errorbar(x, mu.values, yerr=[mu.values - lo.values, hi.values - mu.values], marker=mk, ms=3.5, lw=1.1, ls=ls,
+                   color=col, elinewidth=0.7, capsize=0)
+    b.axhspan(pp.min(), pp.max(), color=C["red"], alpha=0.15, lw=0)
+    b.axhline(pp.mean(), color=C["red"], lw=1.1, ls=(0, (5, 2)))
+    b.set_xticks(xr); b.set_xticklabels(regs); b.set_xlabel("broker regime (at most two copies)")
+    b.set_ylabel("observed Brier score"); b.set_ylim(0, 0.23)
+    b.set_title("(b) observed under real redelivery", loc="left"); b.grid(alpha=0.25, lw=0.5)
     hh, ll = a.get_legend_handles_labels()
-    fig.legend(hh, ll, frameon=False, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.1), fontsize=6.8)
-    fig.tight_layout(w_pad=1.0)
+    fig.legend(hh, ll, frameon=False, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.09), fontsize=7)
+    fig.tight_layout(w_pad=1.5)
     save(fig, "fig_wholereport")
+
+
+def fig_structure():
+    """K=2 experiment by structural condition: pattern composition and the three contrasts."""
+    pa = pd.read_csv("results/multitype/audit/patterns_by_condition.csv")
+    pa = pa[pa.run.isin(["main5", "main6", "main7", "main8"])]
+    st = pd.read_csv(f"{WR}/structural_sensitivity.csv")
+    conds = ["nested", "mixed", "opposing"]
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw=dict(width_ratios=[1.25, 1]))
+    a = axs[0]; w = 0.36
+    for j, c in enumerate(conds):
+        for yy in (0, 1):
+            z = pa[(pa.condition == c) & (pa.y == yy)]
+            n = z.reports.sum(); sh = [float((z[f"share_{p}"] * z.reports).sum() / n) for p in ("10", "11", "01")]
+            x = j + (yy - 0.5) * (w + 0.04); bottom = 0
+            for v, col, hatch in zip(sh, (C["orange"], C["grey"], C["blue"]), ("", "///", "")):
+                a.bar(x, v, w, bottom=bottom, color=col, hatch=hatch, edgecolor="white", lw=0.4); bottom += v
+            both = z.episodes_both_exclusive.sum() / z.episodes.sum()
+            a.text(x, 1.02, f"{100 * both:.0f}%", ha="center", fontsize=6.8)
+            a.text(x, -0.07, f"$y={yy}$", ha="center", fontsize=6.8)
+    a.set_xticks(range(3)); a.set_xticklabels(conds); a.tick_params(axis="x", pad=11)
+    a.set_ylim(0, 1.1); a.set_ylabel("share of reports")
+    a.set_title("(a) report patterns; above: episodes with both 10 and 01", loc="left")
+    a.legend(handles=[Patch(color=C["orange"], label="10 (latency only)"), Patch(facecolor=C["grey"], hatch="///", edgecolor="white", label="11 (both)"),
+                      Patch(color=C["blue"], label="01 (errors only)")], frameon=False, fontsize=6.8, loc="upper center",
+             bbox_to_anchor=(0.5, -0.17), ncol=3)
+    b = axs[1]
+    for i, (col_, lab, colr, mk) in enumerate((("H1_stat", "value of whole-report structure over presence (H1)", C["blue"], "o"),
+                                                ("J_oracle", "price of the coordinate-wise model ($J_2$)", C["grey"], "s"),
+                                                ("H4_oracle_margin", "advantage of pattern presence over counts", C["red"], "D"))):
+        z = st.groupby("condition")[col_]; mu = z.mean().reindex(conds); lo = z.min().reindex(conds); hi = z.max().reindex(conds)
+        x = np.arange(3) + (i - 1) * 0.12
+        b.errorbar(x, mu.values, yerr=[mu.values - lo.values, hi.values - mu.values], marker=mk, ms=4, lw=1.1, color=colr,
+                   elinewidth=0.8, capsize=0, label=lab)
+    b.set_xticks(range(3)); b.set_xticklabels(conds); b.set_ylabel("Brier risk difference (oracle)"); b.set_ylim(0, 0.18)
+    b.set_title("(b) contrasts by condition (test runs)", loc="left"); b.grid(alpha=0.25, lw=0.5)
+    b.legend(frameon=False, fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1)
+    fig.tight_layout(w_pad=1.5)
+    save(fig, "fig_structure")
+
+
+def fig_channels_wr():
+    """K=2 experiment: observation channels, minimax risk at D=2 against representation size."""
+    c = pd.read_csv(f"{WR}/channels.csv"); h = pd.read_csv(f"{WR}/hypotheses.csv")
+    g = c.groupby("channel").agg(r=("oracle_robust_risk", "mean"), lo=("oracle_robust_risk", "min"), hi=("oracle_robust_risk", "max"),
+                                 bits=("aggregate_bits", "first"))
+    need = {"coordinate presence": ("none", "o", C["black"]), "marginal counts": ("none", "o", C["black"]),
+            "pattern presence": ("patterns kept per message", "s", C["orange"]),
+            "pattern counts": ("patterns kept per message", "s", C["orange"]),
+            "unique marginal counts (negatives)": ("complete negative reports", "^", C["green"]),
+            "unique-source patterns (lineage)": ("source identity (lineage)", "D", C["purple"])}
+    off = {"coordinate presence": (11, -3), "marginal counts": (11, 1), "pattern presence": (8, 5), "pattern counts": (-6, 7),
+           "unique marginal counts (negatives)": (-6, -13), "unique-source patterns (lineage)": (6, -11)}
+    lab = {"unique marginal counts (negatives)": "unique counts (negatives)", "unique-source patterns (lineage)": "unique-source patterns"}
+    fig, ax = plt.subplots(figsize=(4.6, 3.1))
+    seen = set()
+    for ch, row in g.iterrows():
+        nd, mk, col = need[ch]
+        ax.errorbar(row.bits, row.r, yerr=[[row.r - row.lo], [row.hi - row.r]], fmt=mk, ms=5, mfc="white", mec=col, color=col,
+                    elinewidth=0.8, capsize=0, label=None if nd in seen else f"oracle; needs: {nd}")
+        seen.add(nd)
+        o_ = off[ch]
+        ax.annotate(lab.get(ch, ch), (row.bits, row.r), xytext=o_, textcoords="offset points", fontsize=7,
+                    ha="right" if o_[0] < 0 else "left")
+    fit = [(2, h.WC_label_coordinate_presence, C["black"], "o"), (10, h.WC_label_minimax_whole_D, C["black"], "o"),
+           (3, h.pattern_presence_deployed, C["orange"], "s")]
+    for i, (bx, v, col, mk) in enumerate(fit):
+        ax.errorbar(bx + 0.35, v.mean(), yerr=[[v.mean() - v.min()], [v.max() - v.mean()]], fmt=mk, ms=5, color=col, mec=col,
+                    elinewidth=0.8, capsize=0, label="fitted on training runs" if i == 0 else None)
+    ax.set_xlabel("bits per episode in the aggregate (not transport bytes)"); ax.set_ylabel("worst-case risk at $D=2$, held-out law")
+    ax.set_xlim(0, 17); ax.set_ylim(0, 0.235); ax.grid(alpha=0.25, lw=0.5)
+    ax.legend(frameon=False, fontsize=6.6, loc="upper right")
+    fig.tight_layout()
+    save(fig, "fig_channels_wr")
+
+
+def figS_wr_gap():
+    h = pd.read_csv(f"{WR}/hypotheses.csv")
+    fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.4), sharey=False)
+    for j, D in enumerate((1, 2, 4)):
+        a = axs[j]; x = np.arange(len(h))
+        a.scatter([-1], [h[f"G_train_{D}"].iloc[0]], marker="o", color=C["blue"], s=22, zorder=3)
+        a.scatter([-1], [h[f"B_train_{D}"].iloc[0]], marker="s", facecolor="white", edgecolor=C["blue"], s=22, zorder=3)
+        a.scatter(x, h[f"G_test_{D}"], marker="o", color=C["orange"], s=22, zorder=3, label="exact gap $G_D$")
+        a.scatter(x, h[f"B_test_{D}"], marker="s", facecolor="white", edgecolor=C["orange"], s=22, zorder=3, label="certified bound $B_D$")
+        a.axhline(0.005, color=C["red"], lw=0.9, ls="--")
+        a.set_xticks([-1] + list(x)); a.set_xticklabels(["train"] + list(h.run), rotation=30, fontsize=6.8)
+        a.set_title(f"({'abc'[j]}) $D={D}$", loc="left"); a.grid(alpha=0.25, lw=0.5)
+        a.set_ylim(0, max(0.065, float(h[f"B_test_{D}"].max()) * 1.2) if D < 4 else 0.01)
+    axs[0].set_ylabel("Brier risk"); axs[2].text(0.2, 0.0055, r"$\varepsilon=0.005$", color=C["red"], fontsize=6.8)
+    from matplotlib.lines import Line2D
+    fig.legend(handles=[Line2D([], [], marker="o", ls="", color=C["grey"], label="exact gap $G_D$"),
+                        Line2D([], [], marker="s", ls="", mfc="white", mec=C["grey"], label="certified bound $B_D$"),
+                        Line2D([], [], marker="o", ls="", color=C["blue"], label="training law"),
+                        Line2D([], [], marker="o", ls="", color=C["orange"], label="test law")],
+               frameon=False, ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.08), fontsize=7)
+    fig.tight_layout(w_pad=1.0)
+    save(fig, "figS_wr_gap")
+
+
+def figS_wr_delivery():
+    cd = pd.read_csv("results/multitype/audit/copy_distribution.csv"); ra = pd.read_csv("results/multitype/audit/regime_audit.csv")
+    regs = ["S0", "S1", "S2", "S3", "S4", "S5", "S6"]
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.0), gridspec_kw=dict(width_ratios=[1.3, 1]))
+    a = axs[0]; cols = [C["blue"], C["sky"], C["green"], C["orange"], C["red"]]
+    t = cd.groupby(["regime", "deliveries"]).originals.sum().unstack(fill_value=0).reindex(regs)
+    t = t.div(t.sum(axis=1), axis=0); bottom = np.zeros(len(regs))
+    for i, k in enumerate(t.columns):
+        a.bar(range(len(regs)), t[k].values, 0.65, bottom=bottom, color=cols[i % 5], edgecolor="white", lw=0.4,
+              hatch="///" if k > 3 else "", label=f"{k} deliver{'y' if k == 1 else 'ies'}" + (" (above cap)" if k > 3 else ""))
+        bottom += t[k].values
+    a.set_xticks(range(len(regs))); a.set_xticklabels(regs); a.set_ylabel("share of originals"); a.set_ylim(0, 1)
+    a.set_title("(a) deliveries per original, eight runs", loc="left")
+    a.legend(frameon=False, fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3)
+    b = axs[1]
+    z = ra.groupby("regime")[["nonconforming_episodes", "nonconforming_y0", "nonconforming_y1"]].sum().reindex(regs)
+    ep = pd.read_csv("results/multitype/audit/run_audit.csv"); n0, n1 = ep.y0.sum(), ep.y1.sum()
+    x = np.arange(len(regs))
+    b.bar(x - 0.18, z.nonconforming_y0 / n0, 0.36, color=C["orange"], label="$y=0$")
+    b.bar(x + 0.18, z.nonconforming_y1 / n1, 0.36, color=C["blue"], label="$y=1$")
+    b.set_xticks(x); b.set_xticklabels(regs); b.set_ylabel("share of non-conforming episodes"); b.set_ylim(0, 1)
+    b.set_title("(b) episodes outside the model", loc="left"); b.legend(frameon=False, fontsize=6.8); b.grid(axis="y", alpha=0.25, lw=0.5)
+    fig.tight_layout(w_pad=1.0)
+    save(fig, "figS_wr_delivery")
+
+
+def figS_wr_runs():
+    h = pd.read_csv(f"{WR}/hypotheses.csv"); m = pd.read_csv(f"{WR}/model_worst_case.csv")
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.8))
+    a = axs[0]; items = [("H1_stat", "H1 statistic"), ("J_oracle", "$J_2$ (oracle)"), ("J_deploy", "$J_2^{\\mathrm{dep}}$ (fitted)"),
+                          ("H2_min_margin", "H2 margin"), ("H4_margin", "H4 margin")]
+    for i, (col_, lab) in enumerate(items):
+        a.scatter(np.full(len(h), i) + np.linspace(-0.15, 0.15, len(h)), h[col_], s=18,
+                  c=[C["blue"], C["orange"], C["green"], C["purple"]], zorder=3)
+    a.axhline(0.005, color=C["red"], lw=0.9, ls="--"); a.text(4.3, 0.008, "margin", color=C["red"], fontsize=6.5, ha="right")
+    a.set_xticks(range(len(items))); a.set_xticklabels([l for _, l in items], rotation=20, fontsize=7)
+    a.set_ylabel("Brier risk difference"); a.set_ylim(0, 0.1); a.grid(alpha=0.25, lw=0.5)
+    a.set_title("(a) pre-specified contrasts per test run", loc="left")
+    b = axs[1]; z = m[m.D == 2]
+    for i, (k, lab, col, mk, ls) in enumerate(WR_RULES):
+        v = z[z.rule == k].set_index("run").reindex(h.run)
+        b.plot(range(len(h)), v.wc_label.values, marker=mk, ms=4, lw=1.0, ls=ls, color=col, label=lab)
+    b.set_xticks(range(len(h))); b.set_xticklabels(h.run); b.set_ylabel("label-aware worst case, $D=2$"); b.set_ylim(0, 0.42)
+    b.set_title("(b) worst case of each rule per test run", loc="left"); b.grid(alpha=0.25, lw=0.5)
+    b.legend(frameon=False, fontsize=6.3, ncol=2, loc="upper center")
+    from matplotlib.lines import Line2D
+    a.legend(handles=[Line2D([], [], marker="o", ls="", color=c_, label=r) for c_, r in zip([C["blue"], C["orange"], C["green"], C["purple"]], h.run)],
+             frameon=False, fontsize=6.5, ncol=4, loc="upper left")
+    fig.tight_layout(w_pad=1.2)
+    save(fig, "figS_wr_runs")
 
 
 def figS_channels():
@@ -528,5 +670,5 @@ def figS_compute():
 
 
 if __name__ == "__main__":
-    fig_saturation(); fig_gap_bound(); fig_copycap(); fig_redelivery(); fig_wholereport()
-    figS_channels(); figS_sim_heatmaps(); figS_sim_silencing(); figS_redelivery_cap(); figS_frontier(); figS_flight(); figS_stability(); figS_compute()
+    fig_saturation(); fig_gap_bound(); fig_copycap(); fig_redelivery(); fig_wholereport(); fig_structure(); fig_channels_wr()
+    figS_channels(); figS_sim_heatmaps(); figS_sim_silencing(); figS_redelivery_cap(); figS_frontier(); figS_flight(); figS_stability(); figS_compute(); figS_wr_gap(); figS_wr_delivery(); figS_wr_runs()

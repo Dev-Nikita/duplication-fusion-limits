@@ -1,0 +1,3 @@
+split disjoint: True; train ['main1', 'main2', 'main3', 'main4']; test ['main5', 'main6', 'main7', 'main8']
+distinct originals in every run: True
+all run checks and S0-S5 delivery checks pass: True

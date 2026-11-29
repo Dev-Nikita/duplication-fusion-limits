@@ -1,0 +1,9 @@
+run,split,archive_checksum_ok,exit_codes_ok,episodes,truth_matches_probes,y0,y1,nested,mixed,opposing,originals,reports_rebuilt_identical,missing_probe_records,payload_fields_ok,broker,seed
+main1,train,True,True,400,True,192,208,125,139,136,1466,True,0,True,2.10.22,paef-mt-main1
+main2,train,True,True,400,True,201,199,142,136,122,1439,True,0,True,2.10.22,paef-mt-main2
+main3,train,True,True,400,True,208,192,131,124,145,1437,True,0,True,2.10.22,paef-mt-main3
+main4,train,True,True,400,True,208,192,146,113,141,1432,True,0,True,2.10.22,paef-mt-main4
+main5,test,True,True,400,True,178,222,127,133,140,1465,True,0,True,2.10.22,paef-mt-main5
+main6,test,True,True,400,True,197,203,128,153,119,1413,True,0,True,2.10.22,paef-mt-main6
+main7,test,True,True,400,True,201,199,128,146,126,1493,True,0,True,2.10.22,paef-mt-main7
+main8,test,True,True,400,True,198,202,137,126,137,1492,True,0,True,2.10.22,paef-mt-main8

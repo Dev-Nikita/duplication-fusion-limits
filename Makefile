@@ -4,7 +4,7 @@ PY=python3
 FLIGHT_DATA?=data_external/lunadong_fusion/clean_flight
 FLIGHT_TRUTH?=data_external/lunadong_fusion/flight_truth
 
-.PHONY: integrity whole-report-eval whole-report-quick whole-report-full redelivery-corrected frontier cross-platform reproduce-math reproduce-tables reproduce-figures reproduce-external clean-room audit manifest versions
+.PHONY: multitype integrity whole-report-eval whole-report-quick whole-report-full redelivery-corrected frontier cross-platform reproduce-math reproduce-tables reproduce-figures reproduce-external clean-room audit manifest versions
 
 versions:
 	$(PY) -c "import sys,numpy,pandas,scipy,sklearn,cvxpy,matplotlib;print(sys.version.split()[0],numpy.__version__,pandas.__version__,scipy.__version__,sklearn.__version__,cvxpy.__version__,matplotlib.__version__)"
@@ -64,6 +64,13 @@ redelivery-corrected:
 whole-report-eval:
 	$(PY) -W ignore tools/whole_report_eval/testbed_dryrun.py results/whole_report_eval
 	$(PY) -m pytest -q tests/test_whole_report_eval.py -p no:cacheprovider | tail -1
+
+# K=2 experiment from the archived runs: unpack, independent audit, frozen Phase-C evaluation (about 1 min).
+multitype:
+	cd experiments/multitype/runs && sha256sum -c SHA256SUMS.runs && for f in main*.tgz pilot*.tgz; do d=$${f%.tgz}; [ -d $$d ] || tar xzf $$f; done
+	$(PY) tools/whole_report_eval/campaign_audit.py experiments/multitype/runs experiments/multitype/config/design.json experiments/multitype/config/thresholds.json results/multitype/audit
+	$(PY) -W ignore tools/whole_report_eval/phasec.py eval results/multitype/main experiments/multitype/config/design.json
+	$(PY) -W ignore tools/whole_report_eval/phasec.py gate results/multitype/pilot experiments/multitype/runs/pilot4 experiments/multitype/runs/pilot5 experiments/multitype/runs/pilot6
 
 frontier:
 	$(PY) -W ignore tools/frontier.py testbed > results/frontier/summary_testbed.txt

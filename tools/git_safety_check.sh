@@ -9,6 +9,7 @@ staged=$(git diff --cached --name-only)
 while IFS= read -r f; do
   [ -z "$f" ] && continue
   case "$f" in
+    experiments/multitype/runs/*.tgz|experiments/multitype/runs_failed/*.tgz) ;;  # recorded run archives (data)
     paper/*|*.tex|*.bib|*.pdf|*.docx|*.zip|*.tgz|*.tar.gz|data/*|data_external/*|testbed/out/*|tmp/*|docs/lit/*|docs/theory/*|docs/audit/*|submission/*)
       echo "BLOCKED (private/large path): $f"; fail=1;;
   esac
