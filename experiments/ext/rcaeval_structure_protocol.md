@@ -37,3 +37,9 @@ three replicates left out. No rule is tuned; nothing is selected after seeing th
 ## Reading
 H1 > 0.005 in a system and task: structure beyond presence exists there. H1 ~ 0: it does not (Proposition 3(ii)
 then predicts the supports do not separate by order). Either outcome is reported.
+
+## Amendment A1 (implementation, after the first computation)
+The error series contain missing samples (NaN). The first implementation averaged them with NaN propagation, so a
+source with any missing error sample could never report type E. Missing error samples are now ignored (mean of the
+available samples). No threshold, task, window or definition was changed. The first output is kept as
+`rcaeval_structure_before_A1.csv`.

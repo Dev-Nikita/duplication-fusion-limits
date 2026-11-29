@@ -4,7 +4,7 @@ PY=python3
 FLIGHT_DATA?=data_external/lunadong_fusion/clean_flight
 FLIGHT_TRUTH?=data_external/lunadong_fusion/flight_truth
 
-.PHONY: multitype integrity whole-report-eval whole-report-quick whole-report-full redelivery-corrected frontier cross-platform reproduce-math reproduce-tables reproduce-figures reproduce-external clean-room audit manifest versions
+.PHONY: paired-runs rcaeval-structure multitype integrity whole-report-eval whole-report-quick whole-report-full redelivery-corrected frontier cross-platform reproduce-math reproduce-tables reproduce-figures reproduce-external clean-room audit manifest versions
 
 versions:
 	$(PY) -c "import sys,numpy,pandas,scipy,sklearn,cvxpy,matplotlib;print(sys.version.split()[0],numpy.__version__,pandas.__version__,scipy.__version__,sklearn.__version__,cvxpy.__version__,matplotlib.__version__)"
@@ -71,6 +71,12 @@ multitype:
 	$(PY) tools/whole_report_eval/campaign_audit.py experiments/multitype/runs experiments/multitype/config/design.json experiments/multitype/config/thresholds.json results/multitype/audit
 	$(PY) -W ignore tools/whole_report_eval/phasec.py eval results/multitype/main experiments/multitype/config/design.json
 	$(PY) -W ignore tools/whole_report_eval/phasec.py gate results/multitype/pilot experiments/multitype/runs/pilot4 experiments/multitype/runs/pilot5 experiments/multitype/runs/pilot6
+
+# Post hoc paired run-level summary of the K=2 experiment, and the RCAEval structure check (needs data_external/rcaeval/RE2.zip).
+paired-runs:
+	$(PY) tools/whole_report_eval/paired_runs.py results/multitype/main results/multitype/paired_runs.csv
+rcaeval-structure:
+	$(PY) -W ignore experiments/ext/rcaeval_structure.py data_external/rcaeval/RE2.zip results/rcaeval_structure
 
 frontier:
 	$(PY) -W ignore tools/frontier.py testbed > results/frontier/summary_testbed.txt
