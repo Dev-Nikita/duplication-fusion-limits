@@ -547,8 +547,10 @@ def figS_frontier():
         ax.scatter(z.ref_risk.iloc[1:-1], z.worst_risk.iloc[1:-1], s=12, color=col, zorder=3)
         ax.scatter(z.ref_risk.iloc[[0]], z.worst_risk.iloc[[0]], s=30, marker="o", facecolor="white", edgecolor=col, zorder=4)
         ax.scatter(z.ref_risk.iloc[[-1]], z.worst_risk.iloc[[-1]], s=34, marker="*", color=col, zorder=4)
+        last = z.iloc[-1]
         for _, row in z.iterrows():
-            if 0 < row.eps < 0.5:  # end points are marked by symbols; 0.5 and 1 nearly coincide
+            near_end = abs(row.ref_risk - last.ref_risk) + abs(row.worst_risk - last.worst_risk) < 0.01
+            if 0 < row.eps < 1 and not near_end:  # end points have symbols; a label next to the star is omitted
                 ax.annotate(f"{row.eps:g}", (row.ref_risk, row.worst_risk), fontsize=6, xytext=(3, 1), textcoords="offset points", color=col)
         i = len(z) // 2
         ax.annotate("", xy=(z.ref_risk.iloc[i + 1], z.worst_risk.iloc[i + 1]), xytext=(z.ref_risk.iloc[i], z.worst_risk.iloc[i]),
@@ -565,7 +567,7 @@ def figS_frontier():
         ax.set_xlabel(xl); ax.set_ylabel("held-out worst-case risk"); ax.set_title(title, loc="left"); ax.grid(alpha=0.25, lw=0.5)
         h, l = ax.get_legend_handles_labels()
         h += [plt.Line2D([], [], marker="o", ls="", mfc="white", mec="k"), plt.Line2D([], [], marker="*", ls="", color="k")]
-        l += [r"$\varepsilon=0$ (trained rule)", r"$\varepsilon=1$ ($0.5$ nearly coincides)"]
+        l += [r"$\varepsilon=0$ (trained rule)", r"$\varepsilon=1$"]
         ax.legend(h, l, frameon=False, fontsize=6.5)
     fig.tight_layout(w_pad=1.5)
     save(fig, "figS_frontier")
