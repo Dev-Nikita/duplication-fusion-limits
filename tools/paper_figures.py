@@ -235,6 +235,56 @@ def fig_redelivery():
 
 
 # ------------------------------------------------------------------ Supplementary figures
+def fig_wholereport():
+    """K=2 whole-report experiment, test runs main5-8 (results/multitype/main)."""
+    base = "results/multitype/main"
+    m = pd.read_csv(f"{base}/model_worst_case.csv"); o = pd.read_csv(f"{base}/observed.csv")
+    h = pd.read_csv(f"{base}/hypotheses.csv"); c = pd.read_csv(f"{base}/channels.csv")
+    R = [("minimax_whole_D", "whole-report minimax, $D=2$", C["blue"], "o"),
+         ("count_table", "count table", C["orange"], "s"),
+         ("logistic_log", "logistic, log counts", C["green"], "D"),
+         ("logistic_clip", "logistic, clipped counts", C["purple"], "^"),
+         ("minimax_coord_D", "coordinate-wise minimax, $D=2$", C["grey"], "v"),
+         ("coordinate_presence", "coordinate presence", C["black"], "x")]
+    fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.8))
+    a = axs[0]; Ds = sorted(m.D.unique()); xs = dpos(Ds)
+    for k, lab, col, mk in R:
+        z = m[m.rule == k].groupby("D").wc_label.mean().reindex(Ds)
+        a.plot(xs, z.values, marker=mk, ms=3.5, lw=1.1, color=col, label=lab)
+    pp = h.pattern_presence_deployed.mean()
+    a.axhline(pp, color=C["red"], lw=1.0, ls="--", label="pattern presence (copy-invariant)")
+    a.set_xticks(xs); a.set_xticklabels([str(d) for d in Ds]); a.set_xlabel("copy cap $D$")
+    a.set_ylabel("label-aware worst case"); a.set_title("(a) model worst case, held-out law", loc="left")
+    a.grid(alpha=0.25, lw=0.5); a.set_ylim(0, 0.37)
+    b = axs[1]; regs = ["S0", "S1", "S2", "S3", "S4", "S5"]
+    for k, lab, col, mk in R:
+        z = o[(o.rule == k) & o.regime.isin(regs)].groupby("regime").brier_conforming.mean().reindex(regs)
+        b.plot(range(len(regs)), z.values, marker=mk, ms=3.5, lw=1.1, color=col)
+    b.axhline(pp, color=C["red"], lw=1.0, ls="--")
+    b.set_xticks(range(len(regs))); b.set_xticklabels(regs); b.set_xlabel("broker regime ($D=2$)")
+    b.set_ylabel("observed Brier score"); b.set_title("(b) observed under real redelivery", loc="left")
+    b.grid(alpha=0.25, lw=0.5); b.set_ylim(0, 0.23)
+    d = axs[2]; g = c.groupby("channel")[["oracle_robust_risk", "aggregate_bits"]].mean()
+    lab = {"coordinate presence": ("coordinate presence", (5, -3)), "pattern presence": ("pattern presence", (5, -9)),
+           "marginal counts": ("marginal counts", (5, 2)), "pattern counts": ("pattern counts", (-3, 7)),
+           "unique marginal counts (negatives)": ("unique counts\n(negatives)", (-4, -17)),
+           "unique-source patterns (lineage)": ("unique-source\npatterns (lineage)", (6, -12))}
+    for ch, row in g.iterrows():
+        free = ch in ("coordinate presence", "pattern presence", "marginal counts")
+        d.scatter(row.aggregate_bits, row.oracle_robust_risk, s=30, color=C["blue"] if free else C["grey"],
+                  marker="o" if free else "s", zorder=3)
+        t, off = lab[ch]
+        d.annotate(t, (row.aggregate_bits, row.oracle_robust_risk), xytext=off, textcoords="offset points",
+                   fontsize=6.5, ha="right" if off[0] < 0 else "left")
+    d.set_xlabel("bits per episode in the aggregate"); d.set_ylabel("minimax risk, $D=2$")
+    d.set_title("(c) channels (oracle, held-out law)", loc="left"); d.grid(alpha=0.25, lw=0.5)
+    d.set_xlim(0, 17); d.set_ylim(0, 0.23)
+    hh, ll = a.get_legend_handles_labels()
+    fig.legend(hh, ll, frameon=False, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.1), fontsize=6.8)
+    fig.tight_layout(w_pad=1.0)
+    save(fig, "fig_wholereport")
+
+
 def figS_channels():
     g = pd.read_csv("results/editorial/fig1_channel_gaps.csv")
     fig, ax = plt.subplots(figsize=(6.0, 2.4))
@@ -478,5 +528,5 @@ def figS_compute():
 
 
 if __name__ == "__main__":
-    fig_saturation(); fig_gap_bound(); fig_copycap(); fig_redelivery()
+    fig_saturation(); fig_gap_bound(); fig_copycap(); fig_redelivery(); fig_wholereport()
     figS_channels(); figS_sim_heatmaps(); figS_sim_silencing(); figS_redelivery_cap(); figS_frontier(); figS_flight(); figS_stability(); figS_compute()

@@ -1,0 +1,41 @@
+{
+ "episodes": 900,
+ "share_y1": 0.4633333333333333,
+ "missing_record_share_y0": 0.0,
+ "missing_record_share_y1": 0.0,
+ "missing_share_by_affected": {
+  "1": 0.0,
+  "2": 0.0,
+  "3": 0.0,
+  "4": 0.0,
+  "5": 0.0,
+  "6": 0.0
+ },
+ "episodes_by_condition": {
+  "opposing": 301,
+  "nested": 300,
+  "mixed": 299
+ },
+ "auroc_L": 0.13956288385440715,
+ "auroc_E": 0.73178227604252,
+ "abs_spearman_probe": 0.3040058330387405,
+ "tv_joint_product": 0.14741598079561044,
+ "tv_joint_product_y0": 0.25736628054568467,
+ "tv_joint_product_y1": 0.11003379550556194,
+ "distinct_states_y0": 52,
+ "distinct_states_y1": 40,
+ "share_singleton_states": 0.1111111111111111,
+ "mass_states_seen_lt3": 0.02,
+ "pilot_H1_stat": 0.06404377543750017,
+ "pilot_J2": 0.07523068225069864,
+ "audit_clean": true,
+ "conforming_share": {
+  "S0": 1.0,
+  "S1": 1.0,
+  "S2": 1.0,
+  "S3": 1.0,
+  "S4": 1.0,
+  "S5": 1.0
+ },
+ "GO": true
+}

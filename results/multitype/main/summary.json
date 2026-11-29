@@ -1,0 +1,12 @@
+{
+ "H1": true,
+ "H2": true,
+ "H3a": true,
+ "H3b": true,
+ "H4": true,
+ "H1_mean": 0.07098877573320884,
+ "J_oracle_mean": 0.0808749604153698,
+ "J_deploy_mean": 0.08059569322541385,
+ "exclusion_flag_regimes": [],
+ "low_conformity_regimes": []
+}

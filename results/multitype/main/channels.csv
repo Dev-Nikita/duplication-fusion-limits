@@ -1,0 +1,25 @@
+run,channel,oracle_robust_risk,aggregate_bits,needs,transport_bytes_per_episode
+main5,coordinate presence,0.20430342741935484,2,none,491.62
+main5,pattern presence,0.08312890630158568,3,none,491.62
+main5,marginal counts,0.1276246852764094,10,none,491.62
+main5,pattern counts,0.08210287521756594,15,pattern kept per message,491.62
+main5,unique marginal counts (negatives),0.055889533842639914,6,complete negative reports from a known population,491.62
+main5,unique-source patterns (lineage),0.05305622400475342,9,source identity per message,491.62
+main6,coordinate presence,0.20521223776223776,2,none,492.83
+main6,pattern presence,0.0689032142263117,3,none,492.83
+main6,marginal counts,0.11664949384192805,10,none,492.83
+main6,pattern counts,0.0688968168075311,15,pattern kept per message,492.83
+main6,unique marginal counts (negatives),0.05313981985756179,6,complete negative reports from a known population,492.83
+main6,unique-source patterns (lineage),0.04918209228135699,9,source identity per message,492.83
+main7,coordinate presence,0.20195121951219513,2,none,512.52
+main7,pattern presence,0.07709917015645996,3,none,512.52
+main7,marginal counts,0.1285071548821549,10,none,512.52
+main7,pattern counts,0.07709170262399244,15,pattern kept per message,512.52
+main7,unique marginal counts (negatives),0.06141346153846154,6,complete negative reports from a known population,512.52
+main7,unique-source patterns (lineage),0.055749314411079116,9,source identity per message,512.52
+main8,coordinate presence,0.1903246753246753,2,none,505.705
+main8,pattern presence,0.062491157168363655,3,none,505.705
+main8,marginal counts,0.10113569589838511,10,none,505.705
+main8,pattern counts,0.062491157168363655,15,pattern kept per message,505.705
+main8,unique marginal counts (negatives),0.0508313743360183,6,complete negative reports from a known population,505.705
+main8,unique-source patterns (lineage),0.04472633861236802,9,source identity per message,505.705
