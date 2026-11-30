@@ -1,0 +1,8 @@
+K=3 M=4 D=0: 53956 pairs, 0 disagreements []
+K=3 M=5 D=0: 106491 pairs, 0 disagreements []
+K=3 M=4 D=1: 53956 pairs, 0 disagreements []
+K=3 M=4 D=2: 53956 pairs, 0 disagreements []
+K=3 M=4 D=3: 53956 pairs, 0 disagreements []
+K=3 M=4 D=5: 53956 pairs, 0 disagreements []
+K=3 M=5 D=1: 106491 pairs, 0 disagreements []
+K=3 M=5 D=2: 106491 pairs, 0 disagreements []
