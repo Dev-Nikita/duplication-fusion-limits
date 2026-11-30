@@ -76,6 +76,16 @@ ITEMS = [
   ["tools/label_blind_saturation.py", "results/label_blind/folds.csv", "results/label_blind/random_0_100.txt", "results/label_blind/random_100_200.txt", "results/label_blind/random_200_300.txt"]),
  ("Proposition 8: exact and certified tolerance caps (Table S18)", "Sec. 6; S8", "results/whole_report/out/quant_gap_cfg*.csv", "REPRODUCE.md step 28",
   ["tools/whole_report_saturation/tolerance_caps.py", "results/whole_report/out/tolerance_caps.csv"]),
+ ("Proposition 9 (exact checks); Table S20 row; S9.10", "Sec. 5.2; S9.10", "-", "python3 -W ignore tools/whole_report_saturation/label_blind_wr.py random|quant|campaign",
+  ["tools/whole_report_saturation/label_blind_wr.py", "results/label_blind/random_seed11.csv", "results/label_blind/random_seed12.csv", "results/label_blind/random_seed13.csv",
+   "results/label_blind/random_seed14.csv", "results/label_blind/quant_seed21.csv", "results/label_blind/quant_seed22.csv", "results/label_blind/quant_seed23.csv",
+   "results/label_blind/quant_seed24.csv", "results/label_blind/campaign.csv"]),
+ ("Three-type rule, M=4 and M=5 (S9.5)", "S9.5", "-", "python3 tools/whole_report_saturation/axis_rule_k3_m4.py D M [all]", ["tools/whole_report_saturation/axis_rule_k3_m4.py", "results/k3_axis_m4_m5.txt"]),
+ ("Post hoc baselines, two-type experiment (Table S31)", "Sec. 9; S10.9", "experiments/multitype/runs/main1-8", "python3 -W ignore tools/whole_report_eval/posthoc_baselines.py experiments/multitype/config/design.json results/multitype/posthoc/baselines.csv",
+  ["tools/whole_report_eval/posthoc_baselines.py", "results/multitype/posthoc/baselines.csv"]),
+ ("UCI multi-sensor structure analysis (Table S32)", "Sec. 11; S10.10", "UCI datasets 447 and 224 (not redistributed; sha256 in DATA_SHA256.txt)", "python3 experiments/ext/multisensor_structure.py features; ... analyse hydraulic; ... analyse gas",
+  ["experiments/ext/multisensor_structure_protocol.md", "experiments/ext/multisensor_structure.py", "results/multisensor/hydraulic_tasks.csv", "results/multisensor/hydraulic_units.csv",
+   "results/multisensor/gas_tasks.csv", "results/multisensor/gas_units.csv", "results/multisensor/DATA_SHA256.txt"]),
 ]
 
 
