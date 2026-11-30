@@ -58,7 +58,7 @@ def signed(cell):
     return {n: v[1] / p1 - v[0] / p0 for n, v in cell.items() if v[1] / p1 != v[0] / p0}
 
 
-def maxflow_ok(w, D, P, rc):
+def maxflow_ok(w, D, P, rc, value=False):
     """exact Edmonds-Karp: source->n (w+), n->m (inf) if R_D(n), R_D(m) meet, m->sink (w-)."""
     pos = [n for n, v in w.items() if v > 0]; neg = [n for n, v in w.items() if v < 0]
     R = lambda n: rc.setdefault((n, D), X.reach(n, D, P))
@@ -117,7 +117,7 @@ def maxflow_ok(w, D, P, rc):
             elif b == ('t',):
                 ft[a[1]] += bott
         total += bott
-    return total == sum(cap_s)
+    return (total, sum(cap_s)) if value else total == sum(cap_s)
 
 
 def blind_saturated(law, D, P, rc):
@@ -191,6 +191,59 @@ def aware_saturated(law, D, P, rc):
     return X.solve_law(law, edge)[0] == bayes_P(law)
 
 
+def min_tv_lp(w, D, P, rc):
+    """min over kernels on R_D of (1/2) sum_a |sum_n w(n) Q(a|n)| (HiGHS LP)."""
+    from scipy.optimize import linprog
+    ns = list(w); var = [(n, a) for n in ns for a in rc.setdefault((n, D), X.reach(n, D, P))]
+    obs = sorted({a for _, a in var}); nq, ns_ = len(var), len(obs)
+    idx = {v: i for i, v in enumerate(var)}; oi = {a: k for k, a in enumerate(obs)}
+    c = np.r_[np.zeros(nq), 0.5 * np.ones(ns_)]
+    Aeq = np.zeros((len(ns), nq + ns_))
+    for k, n in enumerate(ns):
+        for a in rc[(n, D)]:
+            Aeq[k, idx[(n, a)]] = 1
+    Aub = np.zeros((2 * ns_, nq + ns_))
+    for (n, a), i in idx.items():
+        Aub[oi[a], i] = float(w[n]); Aub[ns_ + oi[a], i] = -float(w[n])
+    for k in range(ns_):
+        Aub[k, nq + k] = -1; Aub[ns_ + k, nq + k] = -1
+    r = linprog(c, A_ub=Aub, b_ub=np.zeros(2 * ns_), A_eq=Aeq, b_eq=np.ones(len(ns)), bounds=(0, None), method="highs")
+    return r.fun
+
+
+def quant(law, D, P, rc):
+    """Proposition LB-Q: delta_c = t_c - F_c (exact); bounds sum h k delta^2 <= V_LB <= sum h delta."""
+    lo = hi = F(0); tv_gap = 0.0; tot = sum(law.values())
+    for c in cells(law).values():
+        w = signed(c)
+        if not w:
+            continue
+        Fl, t = maxflow_ok(w, D, P, rc, value=True); d = t - Fl
+        p0 = sum(v[0] for v in c.values()); p1 = sum(v[1] for v in c.values())
+        pc = (p0 + p1) / tot; pi = p1 / (p0 + p1); h = pc * pi * (1 - pi); k = 4 * pi * (1 - pi)
+        lo += h * k * d * d; hi += h * d
+        tv_gap = max(tv_gap, abs(min_tv_lp(w, D, P, rc) - float(d)))
+    V = float(bayes_P(law)) - blind_value(law, D, P, rc)
+    return float(lo), V, float(hi), tv_gap
+
+
+def mode_quant(N, seed):
+    rnd = random.Random(seed); st = dict(cases=0, tv_mismatch=0, lower_viol=0, upper_viol=0, lower_tight=0, upper_tight=0)
+    rows = []
+    for t in range(N):
+        K = rnd.choice((2, 2, 3)); M = rnd.randint(2, 4 if K == 2 else 3); law = rand_law(K, M, rnd)
+        if not law:
+            continue
+        P = X.patterns(K); rc = {}
+        for D in range(0, 4):
+            lo, V, hi, tg = quant(law, D, P, rc)
+            st["cases"] += 1; st["tv_mismatch"] += tg > 1e-7
+            st["lower_viol"] += V < lo - 1e-7; st["upper_viol"] += V > hi + 1e-7
+            st["lower_tight"] += (hi > 1e-9 and abs(V - lo) < 1e-7); st["upper_tight"] += (hi > 1e-9 and abs(V - hi) < 1e-7)
+            rows.append(dict(t=t, K=K, M=M, D=D, lower=lo, V_LB=V, upper=hi, tv_dev=tg))
+    return st, rows
+
+
 def rand_law(K, M, rnd):
     st = [s for s in X.states(K, M) if any(s)]
     k = rnd.randint(2, min(7, len(st)))
@@ -248,7 +301,12 @@ def mode_campaign(design_path, out):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "random":
+    if sys.argv[1] == "quant":
+        st, rows = mode_quant(int(sys.argv[2]), int(sys.argv[3]))
+        print(st)
+        with open(sys.argv[4], "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+    elif sys.argv[1] == "random":
         st, rows = mode_random(int(sys.argv[2]) if len(sys.argv) > 2 else 400)
         print(st)
         if len(sys.argv) > 3:
