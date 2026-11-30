@@ -72,3 +72,9 @@ reported as such.
 
 Natural duplication is not observed in either data set. A positive H1 says that the evidence of real sensors
 has the whole-report structure the theory exploits; it says nothing about how often such copying occurs.
+
+## Amendment B1 (2026-11-30, after the first task was computed)
+
+The definition of G2 in E5 above has the sign reversed. As in the manuscript (Proposition 8), G2 is
+R*(whole, unrestricted) - R*(whole, D=2) >= 0, the risk the cap D = 2 saves. Found when the first task returned a
+negative value; E5 is descriptive and no other statistic or threshold is affected.
